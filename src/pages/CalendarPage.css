@@ -1,0 +1,260 @@
+
+.calendar-page {
+  min-width: 0;
+  width: 100%;
+}
+
+.calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.calendar-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  color: var(--text);
+}
+
+.calendar-heading h2 svg {
+  color: var(--primary);
+}
+
+.calendar-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.calendar-heading .primary-button {
+  flex-shrink: 0;
+}
+
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.legend-item span {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.calendar-container {
+  padding: 24px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  overflow-x: auto;
+}
+
+.calendar-container .fc {
+  --fc-border-color: #e8edf4;
+  --fc-today-bg-color: #edf2fc;
+  --fc-neutral-bg-color: #f6f8fc;
+
+  --fc-button-bg-color: #5478c9;
+  --fc-button-border-color: #5478c9;
+
+  --fc-button-hover-bg-color: #4467b8;
+  --fc-button-hover-border-color: #4467b8;
+
+  --fc-button-active-bg-color: #365ba9;
+  --fc-button-active-border-color: #365ba9;
+
+  --fc-highlight-color: #5478c920;
+  --fc-now-indicator-color: #e16b6b;
+
+  font-size: 13px;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+
+.fc .fc-button {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 8px;
+  box-shadow: none !important;
+}
+
+.fc .fc-button-group > .fc-button {
+  border-radius: 0;
+}
+
+.fc .fc-button-group > .fc-button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.fc .fc-button-group > .fc-button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.fc .fc-col-header-cell {
+  background: #f8fafc;
+}
+
+.fc .fc-col-header-cell-cushion {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 12px 4px;
+  text-decoration: none;
+}
+
+.fc .fc-daygrid-day-number {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 12px;
+  padding: 8px;
+}
+
+.fc .fc-timegrid-slot {
+  height: 32px;
+}
+
+.fc .fc-timegrid-slot-label-cushion {
+  font-size: 11px;
+  color: #8490a3;
+}
+
+.fc .fc-event {
+  border-radius: 6px;
+  border-width: 1px;
+  border-left-width: 3px;
+  cursor: pointer;
+  padding: 3px 5px;
+  box-shadow: none;
+}
+
+.fc .fc-event-main {
+  padding: 2px;
+}
+
+.fc .fc-event-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fc .fc-event-time {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.fc .outside-trip-day {
+  background-color: #f8f9fb;
+}
+
+.fc .outside-trip-day .fc-daygrid-day-number {
+  color: #b5beca;
+}
+
+.calendar-guide {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+@media (max-width: 1000px) {
+  .fc .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .fc .fc-toolbar-title {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .calendar-heading h2 {
+    font-size: 18px;
+  }
+
+  .calendar-heading p {
+    font-size: 11px;
+  }
+
+  .calendar-heading .primary-button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .calendar-legend {
+    gap: 10px;
+  }
+
+  .legend-item {
+    font-size: 10px;
+  }
+
+  .calendar-container {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .fc .fc-toolbar.fc-header-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .fc .fc-toolbar-chunk:nth-child(2) {
+    order: -1;
+    width: 100%;
+    text-align: center;
+  }
+
+  .fc .fc-toolbar-title {
+    font-size: 18px;
+  }
+
+  .fc .fc-button {
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .fc .fc-timegrid-slot {
+    height: 35px;
+  }
+
+  .fc .fc-event-title {
+    font-size: 11px;
+  }
+
+  .fc .fc-daygrid-day-number {
+    padding: 4px;
+  }
+
+  .calendar-guide {
+    flex-direction: column;
+    line-height: 1.6;
+  }
+}

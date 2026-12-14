@@ -1,0 +1,105 @@
+
+.event-modal {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 20px 70px #00000020;
+}
+
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.event-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.event-form input,
+.event-form select,
+.event-form textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fafbfc;
+  color: var(--text);
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  outline: none;
+}
+
+.event-form input:focus,
+.event-form select:focus,
+.event-form textarea:focus {
+  border-color: var(--primary);
+  background: white;
+}
+
+.event-form textarea {
+  resize: vertical;
+}
+
+.event-form .event-lock {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 13px;
+  background: #f1f5fc;
+  border-radius: 10px;
+}
+
+.event-lock input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+}
+
+.event-lock-help {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-top: -10px;
+}
+
+.event-modal-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.event-modal-actions .save-trip-button {
+  flex: 1;
+  margin: 0;
+}
+
+.delete-event-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #f2caca;
+  background: #fff1f1;
+  color: #c45151;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .event-modal {
+    max-height: 88dvh;
+    padding: 20px;
+  }
+}

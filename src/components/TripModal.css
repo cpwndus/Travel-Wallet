@@ -1,0 +1,185 @@
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(25, 38, 57, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.trip-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: 0 20px 70px #00000020;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.modal-header h2 {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+
+.modal-close {
+  border: 0;
+  background: transparent;
+  color: #8490a3;
+  display: grid;
+  place-items: center;
+}
+
+.trip-preview {
+  min-height: 140px;
+  border-radius: 15px;
+  padding: 22px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+  transition: background-color 0.2s;
+}
+
+.preview-emoji {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.trip-preview h2 {
+  font-size: 23px;
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+
+.trip-preview p {
+  font-size: 12px;
+  opacity: 0.9;
+  overflow-wrap: anywhere;
+}
+
+.trip-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.trip-form label,
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #253247;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.trip-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e1e6ee;
+  border-radius: 10px;
+  outline: none;
+  background: #fafbfc;
+  color: #253247;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.trip-form input:focus {
+  border-color: #5478c9;
+  background: white;
+}
+
+.date-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.emoji-option {
+  aspect-ratio: 1;
+  border: 1px solid #e6ebf2;
+  background: white;
+  border-radius: 8px;
+  font-size: 21px;
+  padding: 4px;
+}
+
+.emoji-option.selected {
+  border-color: #5478c9;
+  background: #edf2fc;
+}
+
+.color-options {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 4px;
+}
+
+.color-option {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid white;
+}
+
+.color-option.selected {
+  outline: 2px solid #253247;
+}
+
+.save-trip-button {
+  width: 100%;
+  border: 0;
+  background: #5478c9;
+  color: white;
+  padding: 14px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+
+@media (max-width: 700px) {
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .trip-modal {
+    padding: 20px;
+    border-radius: 18px;
+    max-height: 88dvh;
+  }
+
+  .emoji-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .trip-preview {
+    min-height: 120px;
+  }
+}
