@@ -68,7 +68,7 @@ export default function App() {
           className="auth-spinner"
         />
 
-        <p>Travel Wallet을 불러오는 중...</p>
+        <p>MAT을 불러오는 중...</p>
       </div>
     )
   }
@@ -91,14 +91,14 @@ export default function App() {
           <Plane size={35} />
         </div>
 
-        <h1>Travel Wallet</h1>
+        <h1>MAT</h1>
 
         <span className="auth-subtitle">
-          Your journey, organized.
+          Unfold your journey.
         </span>
 
         <div className="auth-description">
-          <h2>모든 여행을 한곳에.</h2>
+          <h2>여행을 펼치다.</h2>
 
           <p>
             여행 계획부터 일정과 예약 관리까지,
@@ -159,7 +159,7 @@ export default function App() {
       </div>
 
       <footer className="auth-footer">
-        © 2026 Travel Wallet
+        © 2026 MAT
       </footer>
     </div>
   )

@@ -233,8 +233,8 @@ export default function TravelApp({
           </div>
 
           <div>
-            <h2>Travel Wallet</h2>
-            <span>Your journey, organized.</span>
+            <h2>MAT</h2>
+            <span>Unfold your journey.</span>
           </div>
         </div>
 
