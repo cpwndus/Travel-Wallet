@@ -229,7 +229,7 @@ export default function TravelApp({
       >
         <div className="brand">
           <div className="brand-icon">
-            <Plane size={23} />
+            <img src="/mat-logo.png" alt="MAT" />
           </div>
 
           <div>

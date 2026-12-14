@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Plane, LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 
 import { supabase } from './lib/supabase'
 import TravelApp from './TravelApp'
@@ -88,7 +88,7 @@ export default function App() {
     <div className="auth-screen">
       <div className="auth-card">
         <div className="auth-logo">
-          <Plane size={35} />
+            <img src="/mat-logo.png" alt="MAT" />
         </div>
 
         <h1>MAT</h1>
