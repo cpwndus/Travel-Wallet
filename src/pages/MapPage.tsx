@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from 'react'
 import {
   MapContainer,
@@ -11,13 +10,14 @@ import {
 import L from 'leaflet'
 import {
   MapPin,
+  House,
   Search,
   Route,
   CalendarDays,
   Check,
   X,
 } from 'lucide-react'
-import type { Trip, TravelEvent } from '../types/travel'
+import type { Trip, TravelEvent, Reservation } from '../types/travel'
 import { eventCategories } from '../utils/eventCategories'
 import { searchPlace } from '../utils/geocoding'
 import type { PlaceResult } from '../utils/geocoding'
@@ -27,20 +27,21 @@ import './MapPage.css'
 interface Props {
   trip: Trip
   events: TravelEvent[]
+  reservations: Reservation[]
   onUpdate: (
     id: string,
     data: Partial<Omit<TravelEvent, 'id'>>
   ) => void
 }
 
-type LocatedEvent = TravelEvent & {
+type Coordinates = {
   latitude: number
   longitude: number
 }
 
-function hasCoordinates(
-  event: TravelEvent
-): event is LocatedEvent {
+function hasCoordinates<T extends { latitude?: number; longitude?: number }>(
+  event: T
+): event is T & Coordinates {
   return (
     typeof event.latitude === 'number' &&
     typeof event.longitude === 'number' &&
@@ -95,9 +96,18 @@ function numberedIcon(
   })
 }
 
+const hotelIcon = L.divIcon({
+  className: 'custom-map-marker',
+  html: `<div class="hotel-map-marker"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></svg></div>`,
+  iconSize: [36, 36],
+  iconAnchor: [18, 18],
+  popupAnchor: [0, -20],
+})
+
 export default function MapPage({
   trip,
   events,
+  reservations,
   onUpdate,
 }: Props) {
   const [selectedDate, setSelectedDate] =
@@ -115,23 +125,64 @@ export default function MapPage({
   const [searched, setSearched] = useState(false)
   const [error, setError] = useState('')
 
+  const hotels = useMemo(
+    () => reservations.filter(item =>
+      item.tripId === trip.id &&
+      item.category === 'hotel' &&
+      item.status === 'confirmed'
+    ),
+    [reservations, trip.id]
+  )
+
+  const visibleHotels = useMemo(
+    () => hotels.filter(item => {
+      const first = item.startDate.slice(0, 10)
+      const last = (item.endDate || item.startDate).slice(0, 10)
+      return selectedDate === 'all' ||
+        (first <= selectedDate && selectedDate <= last)
+    }),
+    [hotels, selectedDate]
+  )
+
+  const mappedHotels = useMemo(
+    () => visibleHotels.filter(hasCoordinates),
+    [visibleHotels]
+  )
+
   const tripEvents = useMemo(
     () =>
       events
-        .filter(event => event.tripId === trip.id)
+        .filter(event => event.tripId === trip.id && !(
+          event.reservationId && reservations.some(item =>
+            item.id === event.reservationId && item.tripId === trip.id && item.category === 'hotel'
+          )
+        ))
         .sort((a, b) =>
           a.start.localeCompare(b.start)
         ),
-    [events, trip.id]
+    [events, trip.id, reservations]
   )
 
-  const dates = [
-    ...new Set(
-      tripEvents.map(event =>
-        event.start.slice(0, 10)
-      )
-    ),
-  ]
+  const dates = useMemo(() => {
+    const days = new Set(tripEvents.map(event => event.start.slice(0, 10)))
+    for (const hotel of hotels) {
+      const first = hotel.startDate.slice(0, 10)
+      const last = (hotel.endDate || hotel.startDate).slice(0, 10)
+      const date = new Date(`${first}T00:00:00Z`)
+      const end = new Date(`${last}T00:00:00Z`)
+      while (Number.isFinite(date.getTime()) && date <= end) {
+        days.add(date.toISOString().slice(0, 10))
+        date.setUTCDate(date.getUTCDate() + 1)
+      }
+    }
+    return [...days].sort()
+  }, [tripEvents, hotels])
+
+  useEffect(() => {
+    if (selectedDate !== 'all' && !dates.includes(selectedDate)) {
+      setSelectedDate('all')
+    }
+  }, [dates, selectedDate])
 
   const visibleEvents = useMemo(
     () =>
@@ -150,11 +201,11 @@ export default function MapPage({
 
   const positions = useMemo<[number, number][]>(
     () =>
-      mappedEvents.map(event => [
-        event.latitude,
-        event.longitude,
+      [...mappedEvents, ...mappedHotels].map(item => [
+        item.latitude,
+        item.longitude,
       ]),
-    [mappedEvents]
+    [mappedEvents, mappedHotels]
   )
 
   const routeSegments = useMemo(() => {
@@ -246,8 +297,7 @@ export default function MapPage({
             여행 동선
           </h2>
           <p>
-            {mappedEvents.length}개 장소가
-            지도에 등록되어 있습니다.
+            일정 장소 {mappedEvents.length}개 · 숙소 {mappedHotels.length}개
           </p>
         </div>
       </div>
@@ -304,6 +354,24 @@ export default function MapPage({
               />
             ))}
 
+            {mappedHotels.map(hotel => (
+              <Marker
+                key={`hotel-${hotel.id}`}
+                position={[hotel.latitude, hotel.longitude]}
+                icon={hotelIcon}
+                zIndexOffset={1000}
+              >
+                <Popup>
+                  <div className="map-popup">
+                    <strong>숙소 · {hotel.title}</strong>
+                    <p>{hotel.startDate.replace('T', ' ').slice(0, 16)}
+                      {hotel.endDate && ` ~ ${hotel.endDate.replace('T', ' ').slice(0, 16)}`}</p>
+                    <p>{hotel.location}</p>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+
             {mappedEvents.map(event => (
               <Marker
                 key={event.id}
@@ -348,6 +416,19 @@ export default function MapPage({
         </div>
 
         <aside className="route-panel">
+          {visibleHotels.length > 0 && (
+            <div className="map-hotel-list">
+              <h3><House size={17} /> 예약 숙소</h3>
+              {visibleHotels.map(hotel => (
+                <div className="map-hotel-card" key={hotel.id}>
+                  <strong>{hotel.title}</strong>
+                  <p>{hotel.startDate.slice(0, 10)} ~ {hotel.endDate?.slice(0, 10) || '종료일 미등록'}</p>
+                  <p>{hotel.location || '주소 미등록'}</p>
+                  {!hasCoordinates(hotel) && <small>예약 내역에서 장소를 검색해 주세요.</small>}
+                </div>
+              ))}
+            </div>
+          )}
           <div className="route-heading">
             <h3>
               <CalendarDays size={18} />

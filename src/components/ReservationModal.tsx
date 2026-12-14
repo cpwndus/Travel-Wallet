@@ -1,6 +1,5 @@
-
 import { useState } from 'react'
-import { X, Wallet, Trash2, ExternalLink } from 'lucide-react'
+import { X, Wallet, Trash2, ExternalLink, Search, MapPin, CheckCircle2 } from 'lucide-react'
 import type { Reservation, Trip } from '../types/travel'
 import { eventCategories } from '../utils/eventCategories'
 import {
@@ -9,6 +8,8 @@ import {
   getBookingUrl,
   safeBookingUrl,
 } from '../utils/bookingPlatforms'
+import { searchPlace } from '../utils/geocoding'
+import type { PlaceResult } from '../utils/geocoding'
 import './EventModal.css'
 
 type ReservationData = Omit<Reservation, 'id'>
@@ -86,6 +87,59 @@ export default function ReservationModal({
   const [syncCalendar, setSyncCalendar] =
     useState(syncCalendarInitially)
 
+  const [location, setLocation] = useState(reservation?.location ?? '')
+  const [latitude, setLatitude] = useState<number | undefined>(reservation?.latitude)
+  const [longitude, setLongitude] = useState<number | undefined>(reservation?.longitude)
+  const [results, setResults] = useState<PlaceResult[]>([])
+  const [loading, setLoading] = useState(false)
+  const [searched, setSearched] = useState(false)
+  const [searchError, setSearchError] = useState('')
+
+  const hasLocation =
+    typeof latitude === 'number' && Number.isFinite(latitude) && Math.abs(latitude) <= 90 &&
+    typeof longitude === 'number' && Number.isFinite(longitude) && Math.abs(longitude) <= 180
+
+  const changeLocation = (value: string) => {
+    setLocation(value)
+    setLatitude(undefined)
+    setLongitude(undefined)
+    setResults([])
+    setSearched(false)
+    setSearchError('')
+  }
+
+  const handlePlaceSearch = async () => {
+    const query = location.trim() || title.trim()
+    if (!query || loading) return
+    setLoading(true)
+    setResults([])
+    setSearched(false)
+    setSearchError('')
+    try {
+      setResults(await searchPlace(query))
+      setSearched(true)
+    } catch (err) {
+      setSearchError(err instanceof Error ? err.message : '장소 검색에 실패했습니다.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const selectPlace = (place: PlaceResult) => {
+    const lat = Number(place.lat)
+    const lon = Number(place.lon)
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+      setSearchError('유효하지 않은 좌표입니다.')
+      return
+    }
+    setLocation(place.display_name)
+    setLatitude(lat)
+    setLongitude(lon)
+    setResults([])
+    setSearched(false)
+    setSearchError('')
+  }
+
   const selectedPlatform = findBookingPlatform(platform)
 
   const url = safeBookingUrl(bookingUrl)
@@ -145,7 +199,7 @@ export default function ReservationModal({
           onSubmit={e => {
             e.preventDefault()
 
-            if (!valid) return
+            if (!valid || loading) return
 
             onSave({
               tripId: trip.id,
@@ -165,7 +219,10 @@ export default function ReservationModal({
               voucherUrl: reservation?.voucherUrl,
               status,
               notes: notes.trim(),
-            }, syncCalendar)
+              location: location.trim() || undefined,
+              latitude: hasLocation ? latitude : undefined,
+              longitude: hasLocation ? longitude : undefined,
+            }, category !== 'hotel' && syncCalendar)
           }}
         >
           <label>
@@ -287,6 +344,57 @@ export default function ReservationModal({
             </p>
           )}
 
+          <div className="event-location-section">
+            <label htmlFor="reservation-location">장소 / 주소 (선택)</label>
+            <div className="event-location-search">
+              <input
+                id="reservation-location"
+                value={location}
+                disabled={loading}
+                placeholder="장소 이름, 도시, 국가"
+                onChange={e => changeLocation(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                    e.preventDefault()
+                    void handlePlaceSearch()
+                  }
+                }}
+              />
+              <button type="button" className="event-search-button"
+                disabled={loading || !(location.trim() || title.trim())}
+                onClick={() => void handlePlaceSearch()}>
+                <Search size={17} /> 검색
+              </button>
+            </div>
+            {hasLocation && (
+              <div className="event-location-success">
+                <CheckCircle2 size={16} />
+                <div><strong>지도 좌표 선택 완료</strong>
+                  <p>예약을 저장하면 장소 정보가 함께 저장됩니다.</p></div>
+                <button type="button" className="event-location-clear"
+                  disabled={loading} onClick={() => changeLocation('')}
+                  aria-label="등록한 장소 삭제"><X size={16} /></button>
+              </div>
+            )}
+            <p className="event-location-help" aria-live="polite">
+              {loading ? '장소를 검색하고 있습니다...' : !hasLocation ? '주소를 직접 입력하거나 검색 결과를 선택해 좌표를 등록하세요.' : ''}
+            </p>
+            {searchError && <p className="event-location-error" role="alert">{searchError}</p>}
+            {searched && results.length === 0 && <p className="event-location-help">검색 결과가 없습니다. 영문 장소명과 국가명을 입력해 보세요.</p>}
+            {results.length > 0 && (
+              <div className="event-place-results">
+                {results.map(place => (
+                  <button key={place.place_id} type="button" className="event-place-result" onClick={() => selectPlace(place)}>
+                    <MapPin size={19} /><span>{place.display_name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="event-location-attribution">장소 검색 데이터:{' '}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+            </p>
+          </div>
+
           <label>
             이용 시작 시간 / 체크인
             <input
@@ -398,7 +506,8 @@ export default function ReservationModal({
           <label className="event-lock">
             <input
               type="checkbox"
-              checked={syncCalendar}
+              checked={category !== 'hotel' && syncCalendar}
+              disabled={category === 'hotel'}
               onChange={e =>
                 setSyncCalendar(e.target.checked)
               }
@@ -408,8 +517,9 @@ export default function ReservationModal({
           </label>
 
           <p className="event-lock-help">
-            종료 시간이 없으면 1시간 일정으로 등록됩니다.
-            확정된 예약은 일정 시간이 잠깁니다.
+            {category === 'hotel'
+              ? '숙소 예약은 일반 캘린더 일정과 분리하여 관리합니다.'
+              : '종료 시간이 없으면 1시간 일정으로 등록됩니다. 확정된 예약은 일정 시간이 잠깁니다.'}
           </p>
 
           <div className="event-modal-actions">
@@ -427,7 +537,7 @@ export default function ReservationModal({
             <button
               type="submit"
               className="save-trip-button"
-              disabled={!valid}
+              disabled={!valid || loading}
             >
               <Wallet size={18} />
 

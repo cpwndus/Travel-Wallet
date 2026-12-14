@@ -400,3 +400,79 @@
     height: 380px;
   }
 }
+/* 심플한 무채색 지도 배경 */
+.travel-map .leaflet-tile-pane {
+  filter: grayscale(100%) brightness(1.05) contrast(0.85);
+}
+
+.travel-map {
+  background: #f2f2f2;
+}
+
+/* 숙소 지도 마커 */
+.hotel-map-marker {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: #5478c9;
+  color: white;
+  border: 3px solid white;
+  border-radius: 11px;
+  box-shadow: 0 3px 8px #00000030;
+}
+
+/* 예약 숙소 영역 */
+.map-hotel-list {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.map-hotel-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #5478c9;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.map-hotel-card {
+  padding: 12px;
+  margin-bottom: 8px;
+  background: #edf2fc;
+  border: 1px solid #dce5f6;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.map-hotel-card strong {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.map-hotel-card p {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.map-hotel-card small {
+  display: block;
+  margin-top: 8px;
+  color: #b77936;
+  font-size: 11px;
+}
+
+/* 무채색 지도 배경 */
+.travel-map .leaflet-tile-pane {
+  filter: grayscale(100%)
+          brightness(1.05)
+          contrast(0.85);
+}
+
+.travel-map {
+  background: #f2f2f2;
+}

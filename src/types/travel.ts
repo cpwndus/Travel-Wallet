@@ -1,4 +1,3 @@
-
 export interface Trip {
   id: string
   title: string
@@ -47,4 +46,9 @@ export interface Reservation {
   voucherUrl?: string
   status: 'confirmed' | 'pending' | 'cancelled'
   notes?: string
+
+  // 예약 장소 및 지도 좌표
+  location?: string
+  latitude?: number
+  longitude?: number
 }

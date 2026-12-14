@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import {
   X,
@@ -8,8 +7,9 @@ import {
   Search,
   MapPin,
   CheckCircle2,
+  House,
 } from 'lucide-react'
-import type { TravelEvent } from '../types/travel'
+import type { TravelEvent, Reservation } from '../types/travel'
 import { eventCategories } from '../utils/eventCategories'
 import { searchPlace } from '../utils/geocoding'
 import type { PlaceResult } from '../utils/geocoding'
@@ -18,6 +18,7 @@ import './EventModal.css'
 interface Props {
   tripId: string
   event?: TravelEvent
+  reservations: Reservation[]
   initialStart: string
   initialEnd: string
   onClose: () => void
@@ -28,6 +29,7 @@ interface Props {
 export default function EventModal({
   tripId,
   event,
+  reservations,
   initialStart,
   initialEnd,
   onClose,
@@ -142,6 +144,26 @@ export default function EventModal({
     setSearchError('')
   }
 
+  const selectedDate = start.slice(0, 10)
+  const availableHotels = reservations.filter(hotel =>
+    hotel.tripId === tripId &&
+    hotel.category === 'hotel' &&
+    hotel.status === 'confirmed' &&
+    hotel.startDate.slice(0, 10) <= selectedDate &&
+    (hotel.endDate || hotel.startDate).slice(0, 10) >= selectedDate
+  )
+
+  const selectHotel = (hotel: Reservation) => {
+    setTitle('숙소 돌아가기')
+    setCategory('hotel')
+    setLocation(hotel.location || hotel.title)
+    setLatitude(hotel.latitude)
+    setLongitude(hotel.longitude)
+    setResults([])
+    setSearched(false)
+    setSearchError('')
+  }
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <section
@@ -249,6 +271,27 @@ export default function EventModal({
             <label htmlFor="event-location-input">
               장소
             </label>
+
+            {availableHotels.length > 0 && (
+              <div className="event-hotel-options">
+                <p>예약된 숙소 바로 선택</p>
+                {availableHotels.map(hotel => (
+                  <button
+                    key={hotel.id}
+                    type="button"
+                    className="event-hotel-option"
+                    disabled={loading}
+                    onClick={() => selectHotel(hotel)}
+                  >
+                    <House size={19} />
+                    <div>
+                      <strong>숙소 돌아가기</strong>
+                      <span>{hotel.title}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="event-location-search">
               <input

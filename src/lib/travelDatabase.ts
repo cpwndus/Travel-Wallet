@@ -115,6 +115,11 @@ export function reservationToRow(
     voucher_url: reservation.voucherUrl ?? null,
     status: reservation.status,
     notes: reservation.notes ?? null,
+
+    // 예약 장소 및 좌표 저장
+    location: reservation.location ?? null,
+    latitude: reservation.latitude ?? null,
+    longitude: reservation.longitude ?? null,
   }
 }
 
@@ -145,6 +150,15 @@ export function rowToReservation(
     voucherUrl: optionalString(row.voucher_url),
     status: row.status as Reservation['status'],
     notes: optionalString(row.notes),
+
+    // 예약 장소 및 좌표 불러오기
+    location: optionalString(row.location),
+    latitude: row.latitude == null
+      ? undefined
+      : Number(row.latitude),
+    longitude: row.longitude == null
+      ? undefined
+      : Number(row.longitude),
   }
 }
 

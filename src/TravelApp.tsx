@@ -633,6 +633,7 @@ export default function TravelApp({
                   key={selectedTrip.id}
                   trip={selectedTrip}
                   events={events}
+                  reservations={reservations}
                   onUpdate={updateEvent}
                 />
               )}
@@ -643,6 +644,7 @@ export default function TravelApp({
                   key={selectedTrip.id}
                   trip={selectedTrip}
                   events={events}
+                  reservations={reservations}
                   onAdd={addEvent}
                   onUpdate={updateEvent}
                   onDelete={deleteEvent}

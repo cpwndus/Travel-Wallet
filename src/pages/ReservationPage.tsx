@@ -127,7 +127,7 @@ export default function ReservationPage({
       (filter === 'all' || item.category === filter) &&
       `${item.title} ${item.platform} ${
         item.confirmationNumber ?? ''
-      }`
+      } ${item.location ?? ''}`
         .toLowerCase()
         .includes(search.toLowerCase())
   )
@@ -209,10 +209,10 @@ export default function ReservationPage({
         event.reservationId === reservationId
     )
 
-    if (!syncCalendar || data.status === 'cancelled') {
-      if (linkedEvent) {
-        onDeleteEvent(linkedEvent.id)
-      }
+    if (data.category === 'hotel' || !syncCalendar || data.status === 'cancelled') {
+      events
+        .filter(event => event.tripId === trip.id && event.reservationId === reservationId)
+        .forEach(event => onDeleteEvent(event.id))
 
       closeModal()
       return
@@ -226,6 +226,9 @@ export default function ReservationPage({
       end: data.endDate || defaultEnd(data.startDate),
       locked: data.status === 'confirmed',
       reservationId,
+      location: data.location,
+      latitude: data.latitude,
+      longitude: data.longitude,
     }
 
     if (linkedEvent) {
@@ -315,7 +318,7 @@ export default function ReservationPage({
           onChange={e =>
             setSearch(e.target.value)
           }
-          placeholder="예약 이름, 플랫폼, 예약번호 검색"
+          placeholder="예약 이름, 플랫폼, 예약번호, 주소 검색"
           aria-label="예약 검색"
         />
       </div>
@@ -427,6 +430,15 @@ export default function ReservationPage({
                   )}
                 </div>
               </div>
+
+              {item.location && (
+                <div className="booking-detail">
+                  <MapPin size={16} />
+                  <div style={{ overflowWrap: 'anywhere', minWidth: 0 }}>
+                    {item.location}
+                  </div>
+                </div>
+              )}
 
               {item.confirmationNumber && (
                 <div className="booking-reference">
