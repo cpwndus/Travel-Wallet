@@ -103,3 +103,166 @@
     padding: 20px;
   }
 }
+
+
+/* 일정 장소 검색 */
+
+.event-location-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.event-location-section > label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.event-location-search {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.event-location-search input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #f6f8fc;
+  color: var(--text);
+  outline: none;
+}
+
+.event-location-search input:focus {
+  border-color: var(--primary);
+}
+
+.event-search-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 10px 15px;
+  background: #5478c9;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.event-search-button:hover {
+  background: #4266b7;
+}
+
+.event-search-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.event-location-help {
+  margin: 0;
+  color: #8490a3;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.event-location-error {
+  margin: 0;
+  color: #c45151;
+  font-size: 12px;
+}
+
+.event-place-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.event-place-result {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #dce3ed;
+  background: white;
+  border-radius: 9px;
+  color: var(--text);
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.event-place-result:hover {
+  border-color: #5478c9;
+  background: #edf2fc;
+}
+
+.event-place-result svg {
+  color: #5478c9;
+  flex-shrink: 0;
+}
+
+.event-place-result span {
+  overflow-wrap: anywhere;
+}
+
+.event-location-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  background: #eaf5ed;
+  border: 1px solid #cce6d5;
+  border-radius: 9px;
+  color: #438469;
+}
+
+.event-location-success > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.event-location-success > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-location-success strong {
+  font-size: 12px;
+}
+
+.event-location-success p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.event-location-clear {
+  padding: 2px;
+  background: transparent;
+  color: #438469;
+  border: none;
+  cursor: pointer;
+}
+
+.event-location-attribution {
+  margin: 0;
+  color: #8490a3;
+  font-size: 10px;
+}
+
+.event-location-attribution a {
+  color: #5478c9;
+}
